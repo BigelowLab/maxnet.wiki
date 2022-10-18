@@ -1,0 +1,1 @@
+Here we provide examples using [maxnet](https://cran.r-project.org/package=maxnet) with spatial rasters ([terra](https://cran.r-project.org/package=terra) and [stars](https://cran.r-project.org/package=stars)).
