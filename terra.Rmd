@@ -177,13 +177,14 @@ We can plot the variable responses.
 plot(model, mar = c(3,3,1,2), type = 'cloglog')
 ```
 
-### Predicting with rasters ([stars](https://r-spatial.github.io/stars/) class)
+### Predicting with rasters ([terra](https://CRAN.R-project.org/package=terra) class)
 
-Here we predict using rasterized inputs cropped to the region of interest.
+Here we predict using rasterized inputs cropped to the region of interest.  Note we pass in SpatRaster class and we get the same back.
 
 ```{r predict}
 clamp <- TRUE       # see ?predict.maxnet for details
 type <- "cloglog"
+
 preds <- list(predict(model, recent |> sf::st_crop(bb) |> as("SpatRaster"), 
                    clamp = clamp, type = type),
            predict(model, future_2021 |> sf::st_crop(bb)  |> as("SpatRaster"), 
@@ -200,8 +201,25 @@ preds
 And we can show the series with the original observations superimposed.
 
 ```{r plot-prediction}
-plot(preds,
+
+#' Retrieve the grayscale palette
+#' 
+#' @param breaks - the number of breaks
+#' @param reverse logical, if TRUE flip the color table
+#' @param na numeric indices to make NA (na = 1 makes first entry transparent)
+#'   Set to NULL or ironically NA to ignore 
+#' @return palette of colors
+grey_pal <- function(n = 10, 
+                     reverse = TRUE,
+                     na = 1){
+  pal <- grey(seq_len(n)/n)
+  if (reverse) pal <- rev(pal)
+  if (is.numeric(na)) pal[na] <- NA
+  pal
+}
+
+plot(preds, col = grey_pal(50, reverse = FALSE, na = NULL),
      fun = function(i) {
-       plot(as(obs, "SpatVector"), col = "black", add = TRUE)
+       plot(as(obs, "SpatVector"), col = "orange", add = TRUE)
      })
 ```

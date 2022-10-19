@@ -10,7 +10,7 @@ R packages [sf](https://CRAN.R-project.org/package=sf) and
 [geodata](https://CRAN.R-project.org/package=geodata) for gathering
 environmental covariate data.
 
-I don;t have a lot of experience woth `terra` so this workflow just
+I don’t have a lot of experience woth `terra` so this workflow just
 casts `stars` objects to `SpatRaster` at the appropriate moments.
 
 ``` r
@@ -197,20 +197,20 @@ env_back <- stars::st_extract(recent, sf::st_coordinates(back)) |>
 env_back
 ```
 
-    ## # A tibble: 1,026 × 19
+    ## # A tibble: 1,045 × 19
     ##    bio01 bio02 bio03 bio04 bio05 bio06 bio07 bio08 bio09 bio10 bio11 bio12 bio13
     ##    <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
-    ##  1  26.4 10.6   75.3  59.5  33.1  19.0 14.1   26.5  25.7  27.1  25.6  1751   287
-    ##  2  26.1  8.46  85.0  42.6  31.1  21.1  9.95  26.1  25.5  26.5  25.5  3119   336
-    ##  3  25.5 12.1   68.1  46.5  34.2  16.5 17.8   25.4  25.2  26.1  25.0  1970   327
-    ##  4  27.8  9.90  76.4  52.0  34.7  21.7 12.9   27.3  28.2  28.5  27.3  1535   258
-    ##  5  24.8 10.9   77.3  69.6  31.2  17.1 14.1   25.4  23.8  25.4  23.8  1842   243
-    ##  6  25.0  9.96  80.1  53.1  30.7  18.3 12.4   25.2  24.6  25.5  24.2  2090   278
-    ##  7  26.2  8.53  79.3  54.0  32.1  21.3 10.8   25.9  27.0  27.0  25.8  2214   345
-    ##  8  25.9  8.91  77.6  76.6  31.8  20.3 11.5   25.2  26.6  26.8  24.8  2608   324
-    ##  9  23.0  7.92  88.1  30.2  27.6  18.6  8.99  23.2  23.1  23.4  22.7  2942   335
-    ## 10  26.3  8.91  75.3  85.1  33.1  21.2 11.8   25.2  27.0  27.4  25.2  2639   414
-    ## # … with 1,016 more rows, and 6 more variables: bio14 <dbl>, bio15 <dbl>,
+    ##  1 26.4  11.9   74.0  59.6  34.1 18.1   16.1 26.6  25.7  27.0  25.6   1768   308
+    ##  2 19.3   9.49  77.5  78.3  24.6 12.4   12.3 19.7  18.3  20.0  18.2    970   138
+    ##  3 26.3  11.8   89.2  18.5  32.9 19.7   13.2 26.3  26.2  26.6  26.2   4868   591
+    ##  4 26.3   8.85  83.8  46.8  31.4 20.9   10.6 26.3  25.8  26.7  25.6   2965   327
+    ##  5 25.4  10.8   81.1  54.0  31.7 18.4   13.3 25.5  24.6  25.9  24.6   1684   223
+    ##  6 25.3  12.0   63.9 178.   33.5 14.7   18.8 26.7  22.8  26.8  22.8   1362   217
+    ##  7 26.2  10.5   66.8  60.0  34.9 19.3   15.7 25.5  26.8  26.9  25.5   2200   342
+    ##  8 16.4  12.0   57.3 270.   25.7  4.86  20.9 19.4  12.9  19.4  12.9   1681   294
+    ##  9  4.83 14.0   69.4 138.   13.2 -6.92  20.2  5.94  2.79  5.98  2.79   930   168
+    ## 10 24.6  11.1   63.4 243.   32.6 15.2   17.5 26.9  22.7  26.9  21.3    967   145
+    ## # … with 1,035 more rows, and 6 more variables: bio14 <dbl>, bio15 <dbl>,
     ## #   bio16 <dbl>, bio17 <dbl>, bio18 <dbl>, bio19 <dbl>
 
 Let’s see what it looks like; we use the first recent covariate (Mean
@@ -264,8 +264,8 @@ str(resp[['bio02']])
 ```
 
     ## 'data.frame':    100 obs. of  2 variables:
-    ##  $ bio02: num  4.51 4.65 4.79 4.93 5.07 ...
-    ##  $ pred : num  0.324 0.324 0.324 0.324 0.324 ...
+    ##  $ bio02: num  3.86 4.01 4.15 4.3 4.44 ...
+    ##  $ pred : num  0.177 0.177 0.177 0.177 0.177 ...
 
 We can plot the variable responses.
 
@@ -275,14 +275,15 @@ plot(model, mar = c(3,3,1,2), type = 'cloglog')
 
 ![](terra_files/figure-gfm/plot-response-1.png)<!-- -->
 
-### Predicting with rasters ([stars](https://r-spatial.github.io/stars/) class)
+### Predicting with rasters ([terra](https://CRAN.R-project.org/package=terra) class)
 
 Here we predict using rasterized inputs cropped to the region of
-interest.
+interest. Note we pass in SpatRaster class and we get the same back.
 
 ``` r
 clamp <- TRUE       # see ?predict.maxnet for details
 type <- "cloglog"
+
 preds <- list(predict(model, recent |> sf::st_crop(bb) |> as("SpatRaster"), 
                    clamp = clamp, type = type),
            predict(model, future_2021 |> sf::st_crop(bb)  |> as("SpatRaster"), 
@@ -292,17 +293,6 @@ preds <- list(predict(model, recent |> sf::st_crop(bb) |> as("SpatRaster"),
            predict(model, future_2061 |> sf::st_crop(bb) |> as("SpatRaster"), 
                    clamp = clamp, type = type)) |>
   rast()
-```
-
-    ## Warning: [setValues] values were recycled
-
-    ## Warning: [setValues] values were recycled
-
-    ## Warning: [setValues] values were recycled
-
-    ## Warning: [setValues] values were recycled
-
-``` r
 names(preds) <- c("recent", "2021-2040", "2041-2061", "2061-2080")
 preds
 ```
@@ -316,16 +306,32 @@ preds
     ##               memory  
     ##               memory  
     ##               ... and 1 more source(s)
-    ## names       :   recent, 2021-2040, 2041-2061, 2061-2080 
-    ## min values  :  1.00475,       2.4,       3.5,       5.2 
-    ## max values  : 29.39055,      30.5,      31.4,      32.9
+    ## names       :      recent,   2021-2040,    2041-2061,    2061-2080 
+    ## min values  : 2.99337e-05, 2.77812e-05, 1.745844e-05, 1.393243e-05 
+    ## max values  : 1.00000e+00, 1.00000e+00, 1.000000e+00, 1.000000e+00
 
 And we can show the series with the original observations superimposed.
 
 ``` r
-plot(preds,
+#' Retrieve the grayscale palette
+#' 
+#' @param breaks - the number of breaks
+#' @param reverse logical, if TRUE flip the color table
+#' @param na numeric indices to make NA (na = 1 makes first entry transparent)
+#'   Set to NULL or ironically NA to ignore 
+#' @return palette of colors
+grey_pal <- function(n = 10, 
+                     reverse = TRUE,
+                     na = 1){
+  pal <- grey(seq_len(n)/n)
+  if (reverse) pal <- rev(pal)
+  if (is.numeric(na)) pal[na] <- NA
+  pal
+}
+
+plot(preds, col = grey_pal(50, reverse = FALSE, na = NULL),
      fun = function(i) {
-       plot(as(obs, "SpatVector"), col = "black", add = TRUE)
+       plot(as(obs, "SpatVector"), col = "orange", add = TRUE)
      })
 ```
 
