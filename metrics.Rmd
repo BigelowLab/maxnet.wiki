@@ -1,0 +1,64 @@
+---
+title: "maxnet model metrics"
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+First we load packages from the library and source ancillary functions in [metrics.R](metrics.R).
+
+ + `TPR` true positive rate, 
+ + `FPR` false positive rate 
+ + `ROC` receiver operator values 
+ + `AUC` compute are under curve of ROC
+ + `plot` plot an `ROC` class object (base graphics)
+ + `qplot` plot an `ROC` class object (ggplot)
+
+
+```{r load}
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(maxnet)
+  library(ggplot2)
+})
+
+source("metrics.R")
+```
+
+Next we load data, make a model and then a data frame with the input labels and the output prediction.
+
+
+```{r gather_results}
+obs <- dplyr::as_tibble(maxnet::bradypus)
+
+mod <- maxnet(obs$presence, dplyr::select(obs, -presence))
+pred <- predict(mod, newdata = bradypus, na.rm = TRUE, type = "cloglog")
+
+x <- dplyr::tibble(pres = obs$presence,
+                   pred = pred[,1])
+dplyr::glimpse(x)
+```
+
+
+Collect the responses.
+
+```{r collect_response}
+r <- plot(mod, type = "cloglog", plot = FALSE)
+lapply(r, str)
+```
+
+Plot the response curves
+
+```{r plot_response}
+plot(mod, type = 'cloglog', mar = c(2,2,2,1))
+```
+
+Now compute ROC and show
+
+```{r roc}
+roc <- ROC(x)
+plot.ROC(roc, title = "Base Graphics")
+qplot.ROC(roc, title = "ggplot2")
+```
